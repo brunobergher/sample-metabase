@@ -18,6 +18,12 @@ permissions:
   pull-requests: write
   security-events: write
 
+# A new PR push supersedes its older, potentially large test matrix. Keep push and
+# merge-group runs independent because they produce release and merge-gate results.
+concurrency:
+  group: run-tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   files-changed:
     if: ${{ !contains(github.event.pull_request.labels.*.name,'ci skip') && !contains(github.event.pull_request.labels.*.name,'minimal-tests') }}

@@ -4,8 +4,9 @@
 # All other jobs only restore from this cache; *they never update it*!
 # They should always use `actions/cache/restore@v4` because `actions/cache@v4` would attempt to save the cache.
 #
-# Our agreed-upon strategy is to use a deterministic cache key based on the week of the year.
-# Jobs can utilize the prior week's cache if the current week's cache is not found.
+# Our agreed-upon strategy is to use deterministic cache keys based on the week of the year
+# and the frontend dependency fingerprint. Jobs can utilize an older cache if the current
+# dependency fingerprint is not found, but reinstall after a partial restore.
 #
 #
 # PRINCIPLES:
@@ -27,6 +28,10 @@
 #     - If a cache entry already exists for that key, it is deleted first to ensure immutability.
 #
 name: Cache Generator
+
+permissions:
+  actions: write
+  contents: read
 
 on:
   schedule:
