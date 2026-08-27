@@ -19,6 +19,8 @@ runs:
     - name: Get cache keys
       uses: ./.github/actions/get-cache-keys
       id: get-cache-keys
+      with:
+        node-version: ${{ inputs.node-version }}
 
     - name: Restore M2 cache
       uses: actions/cache/restore@v4
@@ -49,10 +51,13 @@ runs:
         restore-keys: |
           ${{ steps.get-cache-keys.outputs.node-restore-key }}
 
+    # An exact cache contains the dependencies for the current lockfile and Node version.
+    # Partial restores still reinstall, so stale dependencies cannot affect a job.
     # postinstall lifecycle hook can be dangerous in CI so we only run it locally (see package.json)
     # If a job wants to patch packages, it does so explicitly in the CI. This setting is opt-out.
     # For example, we never want to cache node_modules with patches already applied so cache-generator.yml skips that step.
     - name: Clean install
+      if: steps.node-modules-cache.outputs.cache-hit != 'true'
       run: bun install --frozen-lockfile
       shell: bash
     - name: Patch frontend dependencies
