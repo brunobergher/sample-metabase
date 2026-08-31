@@ -30,6 +30,10 @@ runs:
         restore-keys: |
           ${{ steps.get-cache-keys.outputs.m2-restore-key }}
 
+    - name: Mark M2 cache restored
+      run: echo "M2_CACHE_RESTORED=true" >> "$GITHUB_ENV"
+      shell: bash
+
     - name: Get bun cache directory
       id: bun-cache
       run: |

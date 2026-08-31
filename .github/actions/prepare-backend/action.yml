@@ -44,6 +44,7 @@ runs:
         github-token: ${{ github.token }}
 
     - name: Restore M2 cache
+      if: env.M2_CACHE_RESTORED != 'true'
       uses: actions/cache/restore@v4
       with:
         path: |
