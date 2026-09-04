@@ -38,9 +38,6 @@ describe("scenarios > embedding > sdk iframe embed setup > user settings persist
       .first()
       .should("have.css", "color", "rgb(255, 0, 0)");
 
-    // Wait for debounce
-    cy.wait(800);
-
     cy.log("2. reload the page");
     cy.wait("@persistSettings");
 

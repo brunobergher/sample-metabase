@@ -1317,12 +1317,11 @@ describe("issue 56771", () => {
     H.joinTable("Products");
     H.visualize();
 
-    cy.wait(100); // wait for the column to be resized
-
     cy.findAllByTestId("header-cell")
       .filter(":contains(Products → Category)")
       .as("headerCell")
-      .then(($cell) => {
+      .should(($cell) => {
+        expect($cell).to.have.length(1);
         const width = $cell[0].getBoundingClientRect().width;
         expect(width).to.be.greaterThan(160);
       });
