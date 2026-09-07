@@ -548,7 +548,7 @@ describe("issue 43216", () => {
       cy.findByText("Our analytics").click();
       cy.findByText("Source question").click();
     });
-    H.saveQuestion("Target question");
+    H.saveQuestion("Target question", { wrapId: true });
     cy.wait("@queryMetadata");
 
     cy.log("Update source question");
@@ -563,7 +563,9 @@ describe("issue 43216", () => {
     H.NativeEditor.focus().type(" , 4 as D;");
     H.saveSavedQuestion();
     cy.wait("@queryMetadata");
-    cy.wait(450); // let react process things (flaky test)
+    cy.get("@questionId").then((targetQuestionId) =>
+      waitForQuestionMetadataField(targetQuestionId, "D"),
+    );
 
     cy.log("Assert updated metadata in target question");
     H.commandPaletteButton().click();
@@ -577,6 +579,37 @@ describe("issue 43216", () => {
     H.popover().findByText("D").should("be.visible");
   });
 });
+
+function waitForQuestionMetadataField(
+  questionId,
+  fieldName,
+  deadline = Date.now() + 10000,
+) {
+  const remainingTimeout = deadline - Date.now();
+
+  if (remainingTimeout <= 0) {
+    throw new Error(`Timed out waiting for ${fieldName} metadata`);
+  }
+
+  return cy
+    .request({
+      method: "GET",
+      url: `/api/card/${questionId}/query_metadata`,
+      timeout: Math.min(remainingTimeout, 1000),
+    })
+    .then(({ body }) => {
+      if (body.fields.some((field) => field.name === fieldName)) {
+        return;
+      }
+
+      if (deadline <= Date.now()) {
+        throw new Error(`Timed out waiting for ${fieldName} metadata`);
+      }
+
+      cy.wait(100);
+      return waitForQuestionMetadataField(questionId, fieldName, deadline);
+    });
+}
 
 function updateQuestion() {
   H.queryBuilderHeader().findByText("Save").click();
