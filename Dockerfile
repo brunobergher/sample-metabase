@@ -23,8 +23,8 @@ COPY . .
 # version is pulled from git, but git doesn't trust the directory due to different owners
 RUN git config --global --add safe.directory /home/node
 
-# install bun for frontend dependencies
-RUN npm install -g bun
+# Install the version declared in package.json rather than the mutable latest release.
+RUN npm install -g bun@1.3.7
 
 # install frontend dependencies
 RUN bun install --frozen-lockfile

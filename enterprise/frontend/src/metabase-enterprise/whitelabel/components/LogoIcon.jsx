@@ -4,7 +4,7 @@ import PropTypes from "prop-types";
 import { Component } from "react";
 
 import CS from "metabase/css/core/index.css";
-import { parseDataUri, removeAllChildren } from "metabase/lib/dom";
+import { removeAllChildren } from "metabase/lib/dom";
 import { connect } from "metabase/lib/redux";
 import {
   getIsDefaultMetabaseLogo,
@@ -46,66 +46,8 @@ class LogoIcon extends Component {
     }
   }
 
-  componentWillUnmount() {
-    if (this.abortController) {
-      this.abortController.abort();
-      this.abortController = null;
-    }
-  }
-
-  async loadImage(url) {
-    if (this.abortController) {
-      this.abortController.abort();
-    }
-
-    removeAllChildren(this._container);
-
-    const parsed = parseDataUri(url);
-    if (parsed) {
-      if (parsed.mimeType === "image/svg+xml") {
-        this._container.innerHTML = parsed.data;
-        const svg = this._container.getElementsByTagName("svg")[0];
-        if (svg) {
-          svg.setAttribute("fill", "currentcolor");
-          this.updateSize(svg);
-        } else {
-          this.loadImageFallback(url);
-        }
-      } else {
-        this.loadImageFallback(url);
-      }
-    } else {
-      this.abortController = new AbortController();
-      try {
-        const response = await fetch(url, {
-          signal: this.abortController.signal,
-        });
-
-        if (!response.ok) {
-          this.loadImageFallback(url);
-          return;
-        }
-
-        const text = await response.text();
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(text, "image/svg+xml");
-        const svg = doc.getElementsByTagName("svg")[0];
-
-        if (svg) {
-          svg.setAttribute("fill", "currentcolor");
-          this.updateSize(svg);
-
-          removeAllChildren(this._container);
-          this._container.appendChild(svg);
-        } else {
-          this.loadImageFallback(url);
-        }
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          this.loadImageFallback(url);
-        }
-      }
-    }
+  loadImage(url) {
+    this.loadImageFallback(url);
   }
 
   loadImageFallback(url) {
