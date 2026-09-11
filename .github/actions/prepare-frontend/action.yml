@@ -49,12 +49,15 @@ runs:
         restore-keys: |
           ${{ steps.get-cache-keys.outputs.node-restore-key }}
 
-    # postinstall lifecycle hook can be dangerous in CI so we only run it locally (see package.json)
-    # If a job wants to patch packages, it does so explicitly in the CI. This setting is opt-out.
-    # For example, we never want to cache node_modules with patches already applied so cache-generator.yml skips that step.
-    - name: Clean install
+    # Exact lockfile-keyed caches already contain the complete dependency tree. Fallback
+    # caches still install, so dependency changes cannot leave a job with stale modules.
+    - name: Install frontend dependencies
+      if: steps.node-modules-cache.outputs.cache-hit != 'true'
       run: bun install --frozen-lockfile
       shell: bash
+
+    # postinstall lifecycle hooks can be dangerous in CI, so packages are patched explicitly.
+    # Cached node_modules exclude patches so lockfile or patch changes are always applied here.
     - name: Patch frontend dependencies
       if: inputs.apply-patches == 'true'
       run: bun run patch-package
